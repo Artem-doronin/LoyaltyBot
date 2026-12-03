@@ -2,6 +2,7 @@ package com.example.LoyaltyBot.service;
 
 import com.example.LoyaltyBot.config.s3.S3ObjectRef;
 import com.google.common.collect.ImmutableSet;
+import jakarta.annotation.PreDestroy;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -50,6 +51,15 @@ public class S3Service implements AutoCloseable{
             client.close();
         } catch (Exception e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    @PreDestroy
+    public void closeOnShutdown() {
+        try {
+            client.close();
+        } catch (Exception e) {
+            LOGGER.warn("Failed to close S3Client", e);
         }
     }
 
