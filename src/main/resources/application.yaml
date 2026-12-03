@@ -72,11 +72,12 @@ outbox:
     type: telegram
 
 campaign:
-  bath-size: 500
+  batch-size: 500
   timezone: Europe/Moscow
 
 s3:
-  endpoint: http://localhost:9000/
+  bucket: test-telegram
+  endpoint: http://localhost:9000
   accessKey: admin
   secretKey: adminadmin
   region: us-east-1
