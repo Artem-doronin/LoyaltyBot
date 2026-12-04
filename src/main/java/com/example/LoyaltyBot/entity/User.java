@@ -29,10 +29,7 @@ import java.util.List;
 @Entity
 @Table(name = "users")
 @AllArgsConstructor
-//todo здесь анотация которую мне посоветовал гпт от циклической зависимости с
-// ролью ведь у роли тоде есть юзер  , и при логировании тустринга возникала такая
-// проблема хотелось  обсудить
-@ToString(exclude = {"roles"})
+
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,6 +40,7 @@ public class User implements UserDetails {
     private String password;
     @Column(nullable = false, unique = true)
     private String email;
+    @ToString.Exclude
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
