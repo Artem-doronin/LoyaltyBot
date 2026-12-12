@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS clients
     registration_state VARCHAR(50)        DEFAULT 'NOT_REGISTERED'
 );
 
-CREATE INDEX IF NOT EXISTS idx_chat_id ON clients (telegram_user_id);
+CREATE INDEX IF NOT EXISTS idx_clients_telegram_user_d ON clients (telegram_user_id);
 
 
 CREATE TABLE IF NOT EXISTS roles
@@ -171,6 +171,7 @@ CREATE TABLE campaign_attachments
     campaign_message_id BIGINT      NOT NULL,
     file_url            TEXT,
     file_id             TEXT,
+    s3_object           jsonb,
     type                VARCHAR(20) NOT NULL,
     sort_order          INT         NOT NULL,
 

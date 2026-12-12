@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head th:replace="~{fragments/layout :: head('Кампания: ' + ${campaign.campaign.name})}"></head>
+<body>
+<section>
+    <div class="container">
+        <nav th:replace="~{fragments/layout :: navbar('campaigns')}"></nav>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <h2 class="mb-0" th:text="${campaign.campaign.name}"></h2>
+            <a class="btn btn-outline-secondary" href="/admin/campaigns">← Назад к списку</a>
+        </div>
+
+        <p class="mt-2">
+            <span th:replace="~{fragments/layout :: campaignStatusBadge(${campaign.campaign.status})}"></span>
+            <span class="badge bg-secondary" th:text="${campaign.campaign.scheduleType}"></span>
+            <span class="badge bg-secondary" th:text="${campaign.campaign.audienceType}"></span>
+        </p>
+
+        <div class="mb-3 d-flex gap-2 flex-wrap">
+            <a class="btn btn-success" th:href="@{/admin/campaigns/{id}/edit(id=${campaign.campaign.id})}">✏️ Редактировать</a>
+
+            <form th:if="${campaign.campaign.status.name() != 'CANCELLED' and campaign.campaign.status.name() != 'FINISHED'}"
+                  th:action="@{/admin/campaigns/{id}/run(id=${campaign.campaign.id})}" method="post" class="d-inline"
+                  onsubmit="return confirm('Запустить кампанию сейчас?')">
+                <button class="btn btn-primary" type="submit">🚀 Запустить сейчас</button>
+            </form>
+
+            <form th:if="${campaign.campaign.status.name() != 'CANCELLED' and campaign.campaign.status.name() != 'FINISHED'}"
+                  th:action="@{/admin/campaigns/{id}/cancel(id=${campaign.campaign.id})}" method="post" class="d-inline"
+                  onsubmit="return confirm('Отменить кампанию?')">
+                <button class="btn btn-warning" type="submit">⛔ Отменить</button>
+            </form>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Сообщение</div>
+            <div class="card-body">
+                <p th:if="${campaign.message != null}" th:text="${campaign.message.text}" class="mb-0"></p>
+                <p th:if="${campaign.message == null}" class="text-muted mb-0">Нет сообщения</p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Вложения</div>
+            <div class="card-body">
+                <ul th:if="${!campaign.attachments.isEmpty()}" class="mb-0">
+                    <li th:each="a : ${campaign.attachments}">
+                        <span class="badge bg-secondary" th:text="${a.type}"></span>
+                        <span th:if="${a.s3Object != null}" th:text="${a.s3Object.key}"></span>
+                        <span th:if="${a.s3Object == null and a.fileUrl != null}" th:text="${a.fileUrl}"></span>
+                        <span th:if="${a.s3Object == null and a.fileUrl == null}" th:text="${a.fileId}"></span>
+                    </li>
+                </ul>
+                <p th:if="${campaign.attachments.isEmpty()}" class="text-muted mb-0">Нет вложений</p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">История запусков</div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered mb-0" th:if="${!campaign.executions.isEmpty()}">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Запланировано</th>
+                        <th>Начато</th>
+                        <th>Завершено</th>
+                        <th>Статус</th>
+                        <th>Получателей</th>
+                        <th>В outbox</th>
+                        <th>Ошибок</th>
+                        <th>Outbox (по статусам)</th>
+                        <th>Ошибка</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${campaign.executions}">
+                        <td th:text="${e.id}"></td>
+                        <td><span th:replace="~{fragments/layout :: dt(${e.scheduledAt})}"></span></td>
+                        <td><span th:replace="~{fragments/layout :: dt(${e.startedAt})}"></span></td>
+                        <td><span th:replace="~{fragments/layout :: dt(${e.finishedAt})}"></span></td>
+                        <td><span th:replace="~{fragments/layout :: executionStatusBadge(${e.status})}"></span></td>
+                        <td th:text="${e.recipientsCount} ?: '—'"></td>
+                        <td th:text="${e.enqueuedCount} ?: '—'"></td>
+                        <td th:text="${e.failedCount} ?: '—'"></td>
+                        <td>
+                            <span th:with="stats=${campaign.outboxStatsByExecution.get(e.id)}">
+                                <span th:if="${stats != null}" th:text="${stats}"></span>
+                                <span th:if="${stats == null}" class="text-muted">—</span>
+                            </span>
+                        </td>
+                        <td th:text="${e.errorMessage} ?: '—'"></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p th:if="${campaign.executions.isEmpty()}" class="text-muted mb-0">Ещё не запускалась</p>
+            </div>
+        </div>
+    </div>
+</section>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

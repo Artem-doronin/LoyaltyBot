@@ -15,6 +15,8 @@ import java.util.Optional;
 @Repository
 public interface CampaignExecutionRepository extends JpaRepository<CampaignExecution, Long> {
 
+    List<CampaignExecution> findByCampaignIdOrderByScheduledAtDesc(Long campaignId);
+
     Optional<CampaignExecution> findByCampaignIdAndScheduledAt(Long campaignId, Instant scheduledAt);
 
     List<CampaignExecution> findByCampaignIdAndStatus(Long campaignId, CampaignExecutionStatus status);

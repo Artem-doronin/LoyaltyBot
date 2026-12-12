@@ -101,7 +101,7 @@ public class CampaignService {
                     break;
                 }
 
-                int enqueued = campaignBatchProcessor.process(batch, text, executionId, attachments);
+                int enqueued = campaignBatchProcessor.process(batch, text, executionId, attachments,scheduledAt);
                 int failed = batch.size() - enqueued;
                 campaignExecutionUpdater.addCounts(executionId, batch.size(), enqueued, failed);
 
@@ -128,6 +128,7 @@ public class CampaignService {
                 .map(a -> new AttachmentPayload(
                         a.getFileId(),
                         a.getFileUrl(),
+                        a.getS3Object(),
                         a.getType(),
                         a.getSortOrder()))
                 .toList();

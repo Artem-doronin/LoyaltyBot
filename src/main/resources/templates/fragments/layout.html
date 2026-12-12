@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<body>
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">LoyaltyBot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+</head>
+
+<nav th:fragment="navbar(active)" class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">LoyaltyBot</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:classappend="${active == 'campaigns'} ? 'active'"
+                       href="/admin/campaigns">Кампании</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'clients'} ? 'active'"
+                       href="/clients">Клиенты</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:classappend="${active == 'users'} ? 'active'"
+                       href="/users">Пользователи</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${active == 'loyalty'} ? 'active'"
+                       href="/loyalty">Бонусы</a>
+                </li>
+            </ul>
+            <div class="d-flex gap-2" sec:authorize="isAuthenticated()">
+                <a class="btn btn-outline-light btn-sm" href="/users/change_password">Сменить пароль</a>
+                <a class="btn btn-danger btn-sm" href="/logout">🚪 Выйти</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success mt-3">
+        ✅ <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger mt-3">
+        ❌ <span th:text="${errorMessage}"></span>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
+</th:block>
+
+<span th:fragment="campaignStatusBadge(status)"
+      class="badge"
+      th:with="s=${status.name()}"
+      th:classappend="${s == 'DRAFT' ? 'bg-secondary'
+                       : s == 'SCHEDULED' ? 'bg-info text-dark'
+                       : s == 'ACTIVE' ? 'bg-primary'
+                       : s == 'FINISHED' ? 'bg-success'
+                       : s == 'CANCELLED' ? 'bg-warning text-dark'
+                       : s == 'FAILED' ? 'bg-danger'
+                       : 'bg-secondary'}"
+      th:text="${status}">STATUS</span>
+
+<span th:fragment="executionStatusBadge(status)"
+      class="badge"
+      th:with="s=${status.name()}"
+      th:classappend="${s == 'DONE' ? 'bg-success'
+                       : s == 'FAILED' ? 'bg-danger'
+                       : s == 'RUNNING' ? 'bg-primary'
+                       : 'bg-warning text-dark'}"
+      th:text="${status}">STATUS</span>
+
+<span th:fragment="dt(value)"
+      th:text="${value != null ? #temporals.format(value, 'dd.MM.yyyy HH:mm') : '—'}"></span>
+
+</body>
+</html>

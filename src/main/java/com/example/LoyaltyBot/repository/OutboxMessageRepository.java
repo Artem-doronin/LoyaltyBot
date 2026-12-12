@@ -100,4 +100,6 @@ public interface OutboxMessageRepository extends JpaRepository<OutboxMessage, Lo
             AND created_at < now() - make_interval(days => :days)
             """, nativeQuery = true)
     int deleteOld(@Param("days") int days);
+
+    List<OutboxMessage> findByCampaignExecutionId(Long campaignExecutionId);
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -23,8 +24,8 @@ public class OutboxService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueueFromCampaign(
             Long clientId, String payload,
-            Long campaignExecutionId, List<AttachmentPayload> attachmentPayloadList) {
+            Long campaignExecutionId, List<AttachmentPayload> attachmentPayloadList, Instant sendAt) {
         outboxMessageRepository.save(
-                OutboxMessage.create(clientId, payload, campaignExecutionId,attachmentPayloadList));
+                OutboxMessage.create(clientId, payload, campaignExecutionId,attachmentPayloadList,sendAt));
     }
 }

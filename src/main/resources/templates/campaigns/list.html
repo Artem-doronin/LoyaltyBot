@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head th:replace="~{fragments/layout :: head('Кампании')}"></head>
+<body>
+<section>
+    <div class="container">
+        <nav th:replace="~{fragments/layout :: navbar('campaigns')}"></nav>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <h2 class="mb-0">Кампании</h2>
+            <a class="btn btn-success" href="/admin/campaigns/create">➕ Создать кампанию</a>
+        </div>
+
+        <table class="table table-striped table-bordered mt-3">
+            <thead class="table-success">
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Статус</th>
+                <th>Расписание</th>
+                <th>Аудитория</th>
+                <th>Создана</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${campaigns}">
+                <td th:text="${c.id}"></td>
+                <td th:text="${c.name}"></td>
+                <td><span th:replace="~{fragments/layout :: campaignStatusBadge(${c.status})}"></span></td>
+                <td>
+                    <span th:if="${c.scheduleType.name() == 'ONE_TIME'}"
+                          th:replace="~{fragments/layout :: dt(${c.sendAt})}"></span>
+                    <code th:if="${c.scheduleType.name() == 'RECURRING'}" th:text="${c.cronExpression}"></code>
+                </td>
+                <td th:text="${c.audienceType}"></td>
+                <td><span th:replace="~{fragments/layout :: dt(${c.createdAt})}"></span></td>
+                <td class="d-flex gap-1 flex-wrap">
+                    <a class="btn btn-info btn-sm" th:href="@{/admin/campaigns/{id}(id=${c.id})}">Детали</a>
+                    <a class="btn btn-primary btn-sm" th:href="@{/admin/campaigns/{id}/edit(id=${c.id})}">Ред.</a>
+                    <form th:if="${c.status.name() == 'DRAFT' or c.status.name() == 'CANCELLED'}"
+                          th:action="@{/admin/campaigns/{id}/delete(id=${c.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Удалить кампанию?')">
+                        <button class="btn btn-danger btn-sm" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${campaigns == null or campaigns.isEmpty()}">
+                <td colspan="7" class="text-center text-muted py-3">📭 Нет кампаний</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
