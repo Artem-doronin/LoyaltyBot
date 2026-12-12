@@ -4,6 +4,7 @@ import com.example.LoyaltyBot.dto.campaign.CampaignFormDto;
 import com.example.LoyaltyBot.service.campaign.CampaignAdminService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@Slf4j
 @RequestMapping("/admin/campaigns")
 @PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
@@ -41,6 +43,12 @@ public class CampaignAdminController {
     public String save(@Valid @ModelAttribute("campaign") CampaignFormDto dto,
                        BindingResult result,
                        RedirectAttributes ra) {
+
+        if (result.hasErrors()) {
+            result.getAllErrors().forEach(e -> log.warn("Validation error: {}", e));
+            return "campaigns/form";
+        }
+
         if (result.hasErrors()) {
             return "campaigns/form";
         }

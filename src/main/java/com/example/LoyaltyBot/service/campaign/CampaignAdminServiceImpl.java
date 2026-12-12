@@ -24,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +72,7 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
         dto.setId(c.getId());
         dto.setName(c.getName());
         dto.setScheduleType(c.getScheduleType());
-        dto.setSendAt(c.getSendAt());
+        dto.setSendAt(c.getSendAt().atZone(ZoneId.systemDefault()).toLocalDateTime());
         dto.setCronExpression(c.getCronExpression());
         dto.setAudienceType(c.getAudienceType());
         dto.setAudienceParams(c.getAudienceParams());
@@ -91,6 +92,7 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
     @Override
     @Transactional
     public Long save(CampaignFormDto dto) {
+        parseAudienceParamsJson(dto);
         paramsValidator.validate(dto.getAudienceType(), dto.getAudienceParams());
         validateSchedule(dto);
         parseAttachmentsJson(dto);
@@ -100,9 +102,11 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
                 .orElseThrow(() -> new EntityNotFoundException("Campaign not found: " + dto.getId()))
                 : new Campaign();
 
+        Instant sendAtInstant = dto.getSendAt().atZone(ZoneId.systemDefault()).toInstant();
+
         c.setName(dto.getName());
         c.setScheduleType(dto.getScheduleType());
-        c.setSendAt(dto.getSendAt());
+        c.setSendAt(sendAtInstant);
         c.setCronExpression(dto.getCronExpression());
         c.setAudienceType(dto.getAudienceType());
         c.setAudienceParams(dto.getAudienceParams());
@@ -248,5 +252,19 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
         }
         campaignRepository.delete(c);
         log.info("Campaign {} deleted", id);
+    }
+
+    private void parseAudienceParamsJson(CampaignFormDto dto) {
+        String json = dto.getAudienceParamsJson();
+        if (json == null || json.isBlank()) {
+            dto.setAudienceParams(null);
+            return;
+        }
+        try {
+            AudienceParams params = jsonMapper.readValue(json, AudienceParams.class);
+            dto.setAudienceParams(params);
+        } catch (Exception e) {
+            throw new ValidationException("Неверный формат audienceParams: " + e.getMessage());
+        }
     }
 }

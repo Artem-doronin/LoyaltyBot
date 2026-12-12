@@ -54,7 +54,7 @@ logging:
 
 
 outbox:
-  enabled: true
+  enabled: false
   batch-size: 50
   lease-duration: 2m
   poll-interval: 10s

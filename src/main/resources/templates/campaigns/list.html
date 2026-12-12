@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Кампании</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<section>
+<div class="container">
+
+    <div th:if="${successMessage}" class="alert alert-success mt-3">
+        ✅ <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger mt-3">
+        ❌ <span th:text="${errorMessage}"></span>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Кампании</a>
+            <div class="d-flex gap-2 ms-auto">
+                <a class="btn btn-success" href="/admin/campaigns/create">➕ Создать кампанию</a>
+                <a class="btn btn-primary" href="/clients">Клиенты</a>
+                <a class="btn btn-primary" href="/users">Пользователи</a>
+                <div class="d-flex ms-auto" sec:authorize="isAuthenticated()">
+                    <a class="btn btn-danger" href="/logout">🚪 Выйти</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <table class="table table-success table-striped mt-3 table-bordered">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Статус</th>
+            <th>Расписание</th>
+            <th>Аудитория</th>
+            <th>Создана</th>
+            <th>Функции</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${campaigns}" th:if="${campaigns != null and !campaigns.isEmpty()}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.name}"></td>
+            <td>
+                <span th:classappend="'badge ' + (
+                    ${c.status.name() == 'FINISHED'} ? 'bg-success' :
+                    (${c.status.name() == 'FAILED'} ? 'bg-danger' :
+                    (${c.status.name() == 'CANCELLED'} ? 'bg-secondary' :
+                    (${c.status.name() == 'ACTIVE'} ? 'bg-warning text-dark' : 'bg-info text-dark'))))"
+                      th:text="${c.status}"></span>
+            </td>
+            <td>
+                <span th:if="${c.scheduleType.name() == 'ONE_TIME'}"
+                      th:text="${#temporals.format(c.sendAt, 'dd.MM.yyyy HH:mm')}"></span>
+                <span th:if="${c.scheduleType.name() == 'RECURRING'}"
+                      th:text="${c.cronExpression}"></span>
+            </td>
+            <td th:text="${c.audienceType}"></td>
+            <td th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            <td>
+                <a class="btn btn-info btn-sm" th:href="@{/admin/campaigns/{id}(id=${c.id})}">Детали</a>
+                <a class="btn btn-primary btn-sm" th:href="@{/admin/campaigns/{id}/edit(id=${c.id})}">Ред.</a>
+                <a class="btn btn-danger btn-sm" th:href="@{/admin/campaigns/{id}/delete(id=${c.id})}"
+                   onclick="return confirm('Удалить кампанию?')">Удалить</a>
+            </td>
+        </tr>
+        <tr th:if="${campaigns == null or campaigns.isEmpty()}">
+            <td colspan="7">📭 Нет кампаний</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

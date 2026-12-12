@@ -9,8 +9,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +28,8 @@ public class CampaignFormDto {
     @NotNull(message = "Тип расписания обязателен")
     private ScheduleType scheduleType;
 
-    private Instant sendAt;
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime sendAt;
     private String cronExpression;
 
     @NotNull(message = "Тип аудитории обязателен")
@@ -45,4 +47,6 @@ public class CampaignFormDto {
     private List<AttachmentFormDto> attachments = new ArrayList<>();
 
     private String attachmentsJson;
+
+    private String audienceParamsJson;
 }
