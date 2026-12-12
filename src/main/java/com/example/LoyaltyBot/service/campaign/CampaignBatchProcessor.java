@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -21,11 +22,12 @@ public class CampaignBatchProcessor {
             List<Client> batch,
             String text,
             Long executionId,
-            List<AttachmentPayload> attachments
+            List<AttachmentPayload> attachments,
+            Instant sendAt
     ) {
         for (Client client : batch) {
             outboxService.enqueueFromCampaign(client.getId(),
-                    text, executionId, attachments);
+                    text, executionId, attachments,sendAt);
         }
         return batch.size();
     }

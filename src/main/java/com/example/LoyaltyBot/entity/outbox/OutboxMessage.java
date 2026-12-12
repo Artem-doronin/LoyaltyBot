@@ -52,16 +52,24 @@ public class OutboxMessage {
 
 
     public static OutboxMessage create(Long clientId, String payload) {
-        return create(clientId, payload, null, null);
+        return create(clientId, payload, null, null, Instant.now());
     }
 
     public static OutboxMessage create(Long clientId, String payload, Long campaignExecutionId) {
-        return create(clientId, payload, campaignExecutionId, null);
+        return create(clientId, payload, campaignExecutionId, null, Instant.now());
     }
 
     public static OutboxMessage create(Long clientId, String payload,
                                        Long campaignExecutionId,
                                        List<AttachmentPayload> attachments) {
+        return create(clientId, payload, campaignExecutionId, attachments, Instant.now());
+    }
+
+
+    public static OutboxMessage create(Long clientId, String payload,
+                                       Long campaignExecutionId,
+                                       List<AttachmentPayload> attachments,
+                                       Instant nextAttemptAt) {
         OutboxMessage m = new OutboxMessage();
         m.clientId = clientId;
         m.payload = payload;
@@ -70,7 +78,7 @@ public class OutboxMessage {
         m.messageId = UUID.randomUUID();
         m.status = OutboxMessageStatus.NEW;
         m.attempts = 0;
-        m.nextAttemptAt = Instant.now();
+        m.nextAttemptAt = nextAttemptAt != null ? nextAttemptAt : Instant.now();
         return m;
     }
 }
