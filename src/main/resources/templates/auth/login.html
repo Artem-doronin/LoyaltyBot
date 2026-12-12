@@ -1,49 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Вход в систему</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-          crossorigin="anonymous">
-    <style>
-        .form-signin {
-            width: 100%;
-            max-width: 330px;
-            padding: 15px;
-            margin: auto;
-            margin-top: 50vh;
-            transform: translateY(50%);
-        }
-    </style>
-</head>
-<body class="text-center">
-<main class="form-signin w-100 m-auto">
-    <h3 class="h3 mb-3 fw-normal"> Login</h3>
-    <div class="md-3">
-        <form  th:action="@{/perform-login}" method="post">
-            <div class="form-floating">
-                <input class="form-control" type="text" id="username" name="username" required />
-                <label class="form-label" for="username">Username:</label>
-
-            </div >
-            <div class="form-floating md-3">
-                <input class="form-control" type="password" id="password" name="password" required />
-                <label class="form-label" for="password">Password:</label>
-            </div>
-            <br>
-            <button class="w-100 btn btn-lg btn-primary " type="submit">Войти</button>
-        </form>
-    </div>
-
-    <div th:if="${param.error}" style="color: red;">
-        ❌ Неверное имя пользователя или пароль
-    </div>
+<head th:replace="~{fragments/layout :: head('Вход в систему')}"></head>
+<body class="d-flex align-items-center justify-content-center" style="min-height:100vh;">
+<main class="w-100" style="max-width:330px; padding:15px;">
+    <h3 class="h3 mb-3 fw-normal text-center">Вход</h3>
+    <form th:action="@{/perform-login}" method="post">
+        <div class="form-floating mb-2">
+            <input class="form-control" type="text" id="username" name="username" placeholder="username" required>
+            <label for="username">Username</label>
+        </div>
+        <div class="form-floating mb-2">
+            <input class="form-control" type="password" id="password" name="password" placeholder="password" required>
+            <label for="password">Пароль</label>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger mt-2 mb-0">❌ Неверное имя пользователя или пароль</div>
+        <div th:if="${param.logout}" class="alert alert-success mt-2 mb-0">✅ Вы вышли из системы</div>
+        <button class="w-100 btn btn-lg btn-primary mt-3" type="submit">Войти</button>
+    </form>
 </main>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

@@ -1,78 +1,43 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
-<head>
-    <meta charset="UTF-8">
-    <title>Создание пользователя</title>
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Создание пользователя')}"></head>
 <body>
 <section>
-    <div class="container">
+    <div class="container" style="max-width:640px;">
+        <nav th:replace="~{fragments/layout :: navbar('users')}"></nav>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
 
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container">
-                <a class="navbar-brand" href="/">Создание пользователя</a>
-                <div class="d-flex gap-2 ms-auto">
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <h3 class="h4 mb-0">➕ Создание пользователя</h3>
+            <a class="btn btn-outline-secondary" href="/users">← Назад к списку</a>
+        </div>
 
-                    <a class="btn btn-primary" href="/users" role="button">Назад к списку</a>
-
-                    <div class="d-flex ms-auto" sec:authorize="isAuthenticated()">
-                        <a class="btn btn-danger" href="/logout"> Выйти</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <h3 class="h4 mb-3 fw-normal">➕ Создание пользователя</h3>
-
-        <form th:action="@{/users/create}" method="post" th:object="${user}">
-
+        <form th:action="@{/users/create}" method="post" th:object="${user}" class="mt-3">
             <div class="mb-3">
-                <label class="form-label" for="username">Username:</label>
-                <input class="form-control" type="text"
-                       id="username"
-                       th:field="*{username}"
-                       placeholder="Введите username"
-                       required />
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" type="text" id="username" th:field="*{username}"
+                       placeholder="Введите username" required>
             </div>
-
             <div class="mb-3">
-                <label class="form-label" for="email">Email:</label>
-                <input class="form-control" type="email"
-                       id="email"
-                       th:field="*{email}"
-                       placeholder="Введите email"
-                       required />
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" type="email" id="email" th:field="*{email}"
+                       placeholder="Введите email" required>
             </div>
-
-
             <div class="mb-3">
-                <label for="roleSelect">Роль:</label>
-                <select class="form-select"  id="roleSelect" th:field="*{role_id}" required>
+                <label class="form-label" for="roleSelect">Роль</label>
+                <select class="form-select" id="roleSelect" th:field="*{role_id}" required>
                     <option value="">-- Выберите роль --</option>
-                    <option th:each="role : ${roles}"
-                            th:value="${role.id}"
-                            th:text="${role.name}">
-                    </option>
+                    <option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.name}"></option>
                 </select>
             </div>
-
             <div class="form-check mb-3">
-                    <input class="form-check-input" value="" id="checkDefault" type="checkbox" th:field="*{enabled}" />
-                    <label class="form-check-label" for="checkDefault">
-                    Активен
-                </label>
+                <input class="form-check-input" id="checkDefault" type="checkbox" th:field="*{enabled}">
+                <label class="form-check-label" for="checkDefault">Активен</label>
             </div>
-
-
-            <div class="mb-3">
-                <button type="submit" class="btn btn-primary">Сохранить</button>
-
-            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
         </form>
-
     </div>
 </section>
-<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

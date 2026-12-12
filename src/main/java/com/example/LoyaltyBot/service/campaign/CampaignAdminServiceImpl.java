@@ -210,7 +210,6 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
     }
 
     @Override
-    @Transactional
     public void runNow(Long id) {
         Campaign c = campaignRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Campaign not found: " + id));
@@ -223,9 +222,13 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
                 ? c.getSendAt()
                 : Instant.now();
 
+        c.setStatus(CampaignStatus.SCHEDULED);
+        campaignRepository.save(c);
+
         log.info("Manual run of campaign {} with scheduledAt={}", id, scheduledAt);
         campaignService.execute(id, scheduledAt);
     }
+
 
     @Override
     @Transactional

@@ -1,44 +1,26 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="${campaign.id != null} ? 'Редактирование кампании' : 'Создание кампании'"></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+<head th:replace="~{fragments/layout :: head(${campaign.id != null} ? 'Редактирование кампании' : 'Создание кампании')}"></head>
 <body>
 <section>
     <div class="container">
+        <nav th:replace="~{fragments/layout :: navbar('campaigns')}"></nav>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
 
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container">
-                <a class="navbar-brand" href="/admin/campaigns">Кампании</a>
-                <div class="d-flex gap-2 ms-auto">
-                    <a class="btn btn-primary" href="/admin/campaigns">Назад к списку</a>
-                    <div class="d-flex ms-auto" sec:authorize="isAuthenticated()">
-                        <a class="btn btn-danger" href="/logout">🚪 Выйти</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <div th:if="${errorMessage}" class="alert alert-danger mt-3">
-            ❌ <span th:text="${errorMessage}"></span>
-        </div>
-
-        <h3 class="h4 mb-3 fw-normal mt-3"
+        <h3 class="h4 mb-3 mt-3"
             th:text="${campaign.id != null} ? '✏️ Редактирование кампании' : '➕ Создание кампании'"></h3>
 
         <form th:action="@{/admin/campaigns/save}" method="post" th:object="${campaign}">
             <input type="hidden" th:field="*{id}">
 
             <div class="mb-3">
-                <label class="form-label" for="name">Название:</label>
+                <label class="form-label" for="name">Название</label>
                 <input class="form-control" type="text" id="name" th:field="*{name}" required maxlength="255">
-                <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Тип расписания:</label>
+                <label class="form-label">Тип расписания</label>
                 <div>
                     <label class="form-check form-check-inline">
                         <input class="form-check-input" type="radio" th:field="*{scheduleType}" value="ONE_TIME" onclick="toggleSchedule()">
@@ -52,19 +34,19 @@
             </div>
 
             <div class="mb-3" id="sendAtBlock">
-                <label class="form-label" for="sendAt">Дата и время отправки (для ONE_TIME):</label>
+                <label class="form-label" for="sendAt">Дата и время отправки (для ONE_TIME)</label>
                 <input class="form-control" type="datetime-local" id="sendAt" th:field="*{sendAt}">
             </div>
 
             <div class="mb-3" id="cronBlock" style="display:none;">
-                <label class="form-label" for="cronExpression">Cron (для RECURRING):</label>
+                <label class="form-label" for="cronExpression">Cron (для RECURRING)</label>
                 <input class="form-control" type="text" id="cronExpression" th:field="*{cronExpression}"
                        placeholder="например: 0 0 10 * * *">
                 <div class="form-text">Формат Spring: second minute hour day month weekday. Пример: 0 0 10 * * * — каждый день в 10:00</div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="audienceType">Тип аудитории:</label>
+                <label class="form-label" for="audienceType">Тип аудитории</label>
                 <select class="form-select" id="audienceType" th:field="*{audienceType}" onchange="toggleAudienceParams()">
                     <option th:each="t : ${T(com.example.LoyaltyBot.entity.campaigns.AudienceType).values()}"
                             th:value="${t}" th:text="${t}"></option>
@@ -73,18 +55,18 @@
 
             <div id="audienceParamsBlock">
                 <div class="mb-3 param-gender" style="display:none;">
-                    <label class="form-label" for="genderParam">Пол:</label>
+                    <label class="form-label" for="genderParam">Пол</label>
                     <select class="form-select" id="genderParam">
                         <option value="MALE">MALE</option>
                         <option value="FEMALE">FEMALE</option>
                     </select>
                 </div>
                 <div class="mb-3 param-days" style="display:none;">
-                    <label class="form-label" for="daysParam">Не покупал N дней:</label>
+                    <label class="form-label" for="daysParam">Не покупал N дней</label>
                     <input class="form-control" type="number" id="daysParam" min="1" value="30">
                 </div>
                 <div class="mb-3 param-bonus" style="display:none;">
-                    <label class="form-label" for="bonusParam">Баланс бонусов больше:</label>
+                    <label class="form-label" for="bonusParam">Баланс бонусов больше</label>
                     <input class="form-control" type="number" id="bonusParam" min="0" step="0.01" value="1000">
                 </div>
             </div>
@@ -92,13 +74,13 @@
             <input type="hidden" name="audienceParamsJson" id="audienceParamsJson">
 
             <div class="mb-3">
-                <label class="form-label" for="messageText">Текст сообщения:</label>
+                <label class="form-label" for="messageText">Текст сообщения</label>
                 <textarea class="form-control" id="messageText" th:field="*{messageText}" rows="4" required maxlength="4000"></textarea>
-                <div class="text-danger" th:if="${#fields.hasErrors('messageText')}" th:errors="*{messageText}"></div>
+                <div class="text-danger small" th:if="${#fields.hasErrors('messageText')}" th:errors="*{messageText}"></div>
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="channel">Канал:</label>
+                <label class="form-label" for="channel">Канал</label>
                 <select class="form-select" id="channel" th:field="*{channel}" required>
                     <option value="TELEGRAM">TELEGRAM</option>
                 </select>
@@ -117,14 +99,14 @@
             </table>
             <input type="hidden" name="attachmentsJson" id="attachmentsJson">
 
-            <div class="mt-4 d-grid gap-2 d-md-flex justify-content-md-end">
+            <div class="mt-4 d-flex justify-content-end gap-2">
                 <a class="btn btn-outline-secondary btn-lg" href="/admin/campaigns">Отмена</a>
                 <button class="btn btn-success btn-lg" type="submit">💾 Сохранить</button>
             </div>
         </form>
     </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:src="@{/js/campaigns.js}"></script>
 </body>
 </html>
