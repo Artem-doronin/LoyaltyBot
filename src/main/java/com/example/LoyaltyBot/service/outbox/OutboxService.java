@@ -24,8 +24,8 @@ public class OutboxService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueueFromCampaign(
             Long clientId, String payload,
-            Long campaignExecutionId, List<AttachmentPayload> attachmentPayloadList, Instant sendAt) {
+            Long campaignExecutionId, List<AttachmentPayload> attachmentPayloadList) {
         outboxMessageRepository.save(
-                OutboxMessage.create(clientId, payload, campaignExecutionId,attachmentPayloadList,sendAt));
+                OutboxMessage.create(clientId, payload, campaignExecutionId,attachmentPayloadList));
     }
 }

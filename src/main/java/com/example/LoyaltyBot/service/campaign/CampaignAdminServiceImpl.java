@@ -218,17 +218,13 @@ public class CampaignAdminServiceImpl implements CampaignAdminService {
             throw new ValidationException("Нельзя запустить кампанию в статусе " + c.getStatus());
         }
 
-        Instant scheduledAt = c.getScheduleType() == ScheduleType.ONE_TIME
-                ? c.getSendAt()
-                : Instant.now();
-
         c.setStatus(CampaignStatus.SCHEDULED);
+        c.setUpdatedAt(Instant.now());
         campaignRepository.save(c);
 
-        log.info("Manual run of campaign {} with scheduledAt={}", id, scheduledAt);
-        campaignService.execute(id, scheduledAt);
+        log.info("Campaign {} scheduled (sendAt={}, cron={})",
+                id, c.getSendAt(), c.getCronExpression());
     }
-
 
     @Override
     @Transactional

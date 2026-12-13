@@ -22,12 +22,11 @@ public class CampaignBatchProcessor {
             List<Client> batch,
             String text,
             Long executionId,
-            List<AttachmentPayload> attachments,
-            Instant sendAt
+            List<AttachmentPayload> attachments
     ) {
         for (Client client : batch) {
             outboxService.enqueueFromCampaign(client.getId(),
-                    text, executionId, attachments,sendAt);
+                    text, executionId, attachments);
         }
         return batch.size();
     }

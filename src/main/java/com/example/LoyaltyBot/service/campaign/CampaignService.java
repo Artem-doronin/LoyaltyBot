@@ -101,7 +101,7 @@ public class CampaignService {
                     break;
                 }
 
-                int enqueued = campaignBatchProcessor.process(batch, text, executionId, attachments,scheduledAt);
+                int enqueued = campaignBatchProcessor.process(batch, text, executionId, attachments);
                 int failed = batch.size() - enqueued;
                 campaignExecutionUpdater.addCounts(executionId, batch.size(), enqueued, failed);
 
