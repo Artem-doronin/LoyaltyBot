@@ -24,8 +24,6 @@ public class AskGenderRegistrationHandler implements RegistrationHandler {
 
         String gender = message.getText();
         log.debug(gender);
-        System.out.println("_____________________");
-        System.out.println(gender);
 
         if (gender.equals("gender_male")) client.setGender(Gender.MALE);
         if (gender.equals("gender_female")) client.setGender(Gender.FEMALE);

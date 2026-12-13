@@ -1,11 +1,13 @@
 package com.example.LoyaltyBot.outbox;
 
+import com.example.LoyaltyBot.config.s3.S3ObjectRef;
 import com.example.LoyaltyBot.entity.Client;
 import com.example.LoyaltyBot.entity.campaigns.AttachmentType;
 import com.example.LoyaltyBot.entity.outbox.AttachmentPayload;
 import com.example.LoyaltyBot.entity.outbox.OutboxMessage;
 import com.example.LoyaltyBot.exception.TelegramOutboxException;
 import com.example.LoyaltyBot.repository.ClientRepository;
+import com.example.LoyaltyBot.service.S3Service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +30,7 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -39,9 +42,12 @@ import java.util.List;
 public class TelegramOutboxSender implements OutboxSender {
 
     private static final int MEDIA_GROUP_MAX = 10;
+    private static final int URL_CONNECT_TIMEOUT_MS = 10_000;
+    private static final int URL_READ_TIMEOUT_MS = 30_000;
 
     private final ClientRepository clientRepository;
     private final TelegramClient telegramClient;
+    private final S3Service s3Service;
 
     @Override
     public void send(OutboxMessage outboxMessage) {
@@ -98,6 +104,16 @@ public class TelegramOutboxSender implements OutboxSender {
 
     private void sendGroupable(String chatId,
                                List<AttachmentPayload> groupable) throws TelegramApiException {
+        // Если среди groupable есть хотя бы один S3-объект — не собираем группу,
+        // отправляем всё по одному через sendSingleMedia (он умеет S3).
+        boolean hasS3 = groupable.stream().anyMatch(a -> a.s3Object() != null);
+        if (hasS3) {
+            for (AttachmentPayload a : groupable) {
+                sendSingleMedia(chatId, a);
+            }
+            return;
+        }
+
         for (int i = 0; i < groupable.size(); i += MEDIA_GROUP_MAX) {
             List<AttachmentPayload> chunk = groupable.subList(
                     i, Math.min(i + MEDIA_GROUP_MAX, groupable.size()));
@@ -150,13 +166,6 @@ public class TelegramOutboxSender implements OutboxSender {
 
     // ---------- Медиа-референсы ----------
 
-    /**
-     * Для одиночной отправки (SendPhoto/Video/Document/Audio) и SendAudio.
-     * Приоритет: fileId → fileUrl (скачивание в память).
-     * <p>
-     * Когда появится MinIO — сюда добавится ветка: если fileId и fileUrl пусты,
-     * брать fileKey и скачивать через MinioClient. Пока — IllegalArgumentException.
-     */
     private InputFile toInputFile(AttachmentPayload a) {
         if (a.fileId() != null && !a.fileId().isBlank()) {
             return new InputFile(a.fileId());
@@ -164,17 +173,15 @@ public class TelegramOutboxSender implements OutboxSender {
         if (a.fileUrl() != null && !a.fileUrl().isBlank()) {
             return downloadFromUrl(a);
         }
+        if (a.s3Object() != null) {
+            return downloadFromS3(a);
+        }
         throw new IllegalArgumentException(
-                "Attachment has neither fileId nor fileUrl: sortOrder=" + a.sortOrder());
+                "Attachment has neither fileId, fileUrl nor s3Object: sortOrder=" + a.sortOrder());
     }
 
-    /**
-     * Для медиа-группы (SendMediaGroup). InputMedia принимает String:
-     * либо fileId, либо URL. Скачивание не нужно — Telegram сам заберёт по URL.
-     */
     private InputMedia toInputMedia(AttachmentPayload a) {
         String mediaRef = resolveMediaRef(a);
-
         return switch (a.type()) {
             case IMAGE -> InputMediaPhoto.builder().media(mediaRef).build();
             case VIDEO -> InputMediaVideo.builder().media(mediaRef).build();
@@ -191,16 +198,18 @@ public class TelegramOutboxSender implements OutboxSender {
         if (a.fileUrl() != null && !a.fileUrl().isBlank()) {
             return a.fileUrl();
         }
-        // Когда появится MinIO — генерировать presigned URL и возвращать его.
-        throw new IllegalArgumentException(
-                "Attachment has neither fileId nor fileUrl: sortOrder=" + a.sortOrder());
+        throw new IllegalStateException(
+                "S3 attachment reached toInputMedia (should be sent one-by-one)");
     }
 
     private InputFile downloadFromUrl(AttachmentPayload a) {
         try {
             URL url = new URL(a.fileUrl());
+            URLConnection conn = url.openConnection();
+            conn.setConnectTimeout(URL_CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(URL_READ_TIMEOUT_MS);
             byte[] bytes;
-            try (InputStream in = url.openStream()) {
+            try (InputStream in = conn.getInputStream()) {
                 bytes = in.readAllBytes();
             }
             String fileName = extractFileName(url, a);
@@ -211,9 +220,30 @@ public class TelegramOutboxSender implements OutboxSender {
         }
     }
 
+    private InputFile downloadFromS3(AttachmentPayload a) {
+        try {
+            S3ObjectRef ref = a.s3Object();
+            byte[] bytes = s3Service.readObject(ref);
+            String fileName = extractS3FileName(ref, a);
+            return new InputFile(new ByteArrayInputStream(bytes), fileName);
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Failed to read S3 object: " + a.s3Object(), e);
+        }
+    }
+
     private String extractFileName(URL url, AttachmentPayload a) {
         String path = url.getPath();
         String name = path.substring(path.lastIndexOf('/') + 1);
+        if (name.isBlank() || !name.contains(".")) {
+            return "file_" + a.sortOrder() + "." + extensionFor(a.type());
+        }
+        return name;
+    }
+
+    private String extractS3FileName(S3ObjectRef ref, AttachmentPayload a) {
+        String key = ref.key;
+        String name = key.substring(key.lastIndexOf('/') + 1);
         if (name.isBlank() || !name.contains(".")) {
             return "file_" + a.sortOrder() + "." + extensionFor(a.type());
         }

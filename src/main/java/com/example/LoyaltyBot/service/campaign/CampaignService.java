@@ -128,6 +128,7 @@ public class CampaignService {
                 .map(a -> new AttachmentPayload(
                         a.getFileId(),
                         a.getFileUrl(),
+                        a.getS3Object(),
                         a.getType(),
                         a.getSortOrder()))
                 .toList();
